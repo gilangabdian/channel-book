@@ -69,6 +69,7 @@ export default async function Home() {
       cover_image: `https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=300`,
       categories: ["Fiction"],
       published_date: "2023",
+      description: "An inspiring literary work filled with captivating storytelling, deep characters, and memorable themes to discover.",
       source: "google" as const,
     }));
 
@@ -76,6 +77,61 @@ export default async function Home() {
     if (newReleases.length === 0) newReleases = createDummyBooks("New Release");
     if (communityPicks.length === 0) communityPicks = createDummyBooks("Community Pick");
     if (recentActivity.length === 0) recentActivity = createDummyBooks("Recent");
+
+    if (popularMangas.length === 0) {
+      popularMangas = [
+        {
+          id: "105778",
+          title: "Chainsaw Man",
+          authors: ["Tatsuki Fujimoto"],
+          cover_image: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx105778-euxXZEIfDY2u.png",
+          categories: ["Action", "Supernatural"],
+          published_date: "2018",
+          description: "Denji has a simple dream—to live a happy and peaceful life, spending time with a girl he likes. This is a far cry from reality, however, as Denji is forced by the yakuza into killing devils.",
+          type: "manga",
+        },
+        {
+          id: "105398",
+          title: "Solo Leveling",
+          authors: ["Seong-Rak Jang", "Chu-Gong"],
+          cover_image: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx105398-b673Vt5ZSuz3.jpg",
+          categories: ["Action", "Fantasy", "Adventure"],
+          published_date: "2018",
+          description: "Ten years ago, the Gate appeared and connected the real world with the realm of magic and monsters. Ordinary people received superhuman powers and became known as Hunters.",
+          type: "manga",
+        },
+        {
+          id: "101517",
+          title: "Jujutsu Kaisen",
+          authors: ["Gege Akutami"],
+          cover_image: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx101517-H3TdM3g5ZUe9.jpg",
+          categories: ["Action", "Supernatural"],
+          published_date: "2018",
+          description: "Supernatural monsters known as Curses terrorize humanity from the shadows, and powerful humans known as Jujutsu Sorcerers use mystical arts to exterminate them.",
+          type: "manga",
+        },
+        {
+          id: "30002",
+          title: "Berserk",
+          authors: ["Kentaro Miura"],
+          cover_image: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30002-z5HXnvsZ5Tsz.png",
+          categories: ["Action", "Dark Fantasy"],
+          published_date: "1989",
+          description: "Guts, a former mercenary now known as the Black Swordsman, is out for revenge. He travels across a ruthless medieval world fighting demonic forces.",
+          type: "manga",
+        },
+        {
+          id: "30013",
+          title: "ONE PIECE",
+          authors: ["Eiichiro Oda"],
+          cover_image: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-17p7b9eQpm8d.jpg",
+          categories: ["Action", "Adventure"],
+          published_date: "1997",
+          description: "Monkey D. Luffy sets sail with his crew on a grand adventure across the Grand Line to find the legendary treasure One Piece and become King of the Pirates.",
+          type: "manga",
+        },
+      ];
+    }
 
     // TAMPILKAN DUMMY DATA SEMENTARA JIKA KOSONG
     if (publicCollections.length === 0) {
@@ -169,7 +225,9 @@ export default async function Home() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
             {publicCollections.length > 0 ? (
-              publicCollections.map((collection) => <CollectionCard key={collection.id} collection={collection} />)
+              publicCollections.map((collection) => (
+                <CollectionCard key={collection.id} collection={collection} isLoggedIn={isLoggedIn} />
+              ))
             ) : (
               <div className="w-full py-12 text-center col-span-full">
                 <p className="text-neutral-500 font-medium">No public collections found yet.</p>

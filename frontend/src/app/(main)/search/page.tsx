@@ -171,11 +171,7 @@ function SearchContent() {
                         />
                       </div>
                       
-                      <div className="pr-10">
-                        <span className="inline-block px-2 py-1 bg-[#A6B37D]/10 text-[10px] font-bold text-[#A6B37D] uppercase tracking-wider rounded-md mb-2">
-                          {item.type}
-                        </span>
-                        
+                      <div className="pr-10 pt-1">
                         <h2 className="text-base md:text-lg font-bold text-neutral-900 group-hover:text-[#A6B37D] transition-colors line-clamp-2">
                           {item.title}
                         </h2>

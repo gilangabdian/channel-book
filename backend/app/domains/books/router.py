@@ -149,4 +149,10 @@ async def get_book_recommendations(book_id: str):
             items=items,
         )
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Gagal mengambil rekomendasi: {str(e)}")
+        import logging
+        logging.getLogger(__name__).warning("Gagal mengambil rekomendasi buku %s: %s", book_id, e)
+        return BookSearchResponse(
+            query=f"recommendations:{book_id}",
+            total_items=0,
+            items=[],
+        )

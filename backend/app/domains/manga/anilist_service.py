@@ -2,10 +2,18 @@
 Service untuk berkomunikasi dengan AniList GraphQL API.
 Berfungsi sebagai alternatif Jikan API (karena isu pemblokiran ISP).
 """
+import time
+import logging
 import httpx
 from app.domains.manga.schemas import MangaSummary, MangaDetail, CategoryCard
 
+logger = logging.getLogger(__name__)
+
 ANILIST_URL = "https://graphql.anilist.co"
+
+# Cache in-memory dengan TTL 15 menit untuk Popular Manga
+_POPULAR_CACHE: dict[str, tuple[float, dict]] = {}
+POPULAR_CACHE_TTL = 900
 
 # GraphQL Queries
 SEARCH_QUERY = """
@@ -28,6 +36,7 @@ query ($query: String, $page: Int, $perPage: Int) {
         year
       }
       averageScore
+      description(asHtml: false)
       staff {
         edges {
           role
@@ -103,6 +112,7 @@ query ($genre: String, $page: Int, $perPage: Int) {
         year
       }
       averageScore
+      description(asHtml: false)
       staff {
         edges {
           role
@@ -138,6 +148,7 @@ query ($page: Int, $perPage: Int) {
         year
       }
       averageScore
+      description(asHtml: false)
       staff {
         edges {
           role
@@ -172,6 +183,7 @@ query ($id: Int) {
             year
           }
           averageScore
+          description(asHtml: false)
           staff {
             edges {
               role
@@ -208,6 +220,7 @@ query ($search: String) {
             year
           }
           averageScore
+          description(asHtml: false)
           staff {
             edges {
               role
@@ -256,6 +269,14 @@ def _parse_manga_summary(item: dict) -> MangaSummary:
     if score:
         score = score / 10.0
 
+    raw_desc = item.get("description") or ""
+    clean_desc = None
+    if raw_desc:
+        import re
+        clean_desc = re.sub(r'(?i)\(Source:.*', '', raw_desc, flags=re.DOTALL)
+        clean_desc = re.sub(r'(?i)<[^>]+>', '', clean_desc)
+        clean_desc = clean_desc.strip() or None
+
     return MangaSummary(
         id=str(item.get("id")),
         title=title,
@@ -264,6 +285,7 @@ def _parse_manga_summary(item: dict) -> MangaSummary:
         categories=genres,
         published_date=published_date,
         rating=score,
+        description=clean_desc,
         source="anilist",
         type="manga",
     )
@@ -394,20 +416,37 @@ async def get_mangas_by_category(genre_id: str, limit: int = 20, page: int = 1) 
 
 
 async def get_popular_mangas(limit: int = 20, page: int = 1) -> dict:
+    cache_key = f"{limit}_{page}"
+    now = time.time()
+
+    if cache_key in _POPULAR_CACHE:
+        timestamp, cached_data = _POPULAR_CACHE[cache_key]
+        if now - timestamp < POPULAR_CACHE_TTL:
+            return cached_data
+
     variables = {
         "page": page,
         "perPage": min(limit, 25)
     }
     
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        resp = await client.post(ANILIST_URL, json={"query": POPULAR_QUERY, "variables": variables})
-        resp.raise_for_status()
-        data = resp.json().get("data", {}).get("Page", {})
-        
-    total = data.get("pageInfo", {}).get("total", 0)
-    items = [_parse_manga_summary(item) for item in data.get("media", [])]
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.post(ANILIST_URL, json={"query": POPULAR_QUERY, "variables": variables})
+            resp.raise_for_status()
+            data = resp.json().get("data", {}).get("Page", {})
+            
+        total = data.get("pageInfo", {}).get("total", 0)
+        items = [_parse_manga_summary(item) for item in data.get("media", [])]
 
-    return {"total_items": total, "items": items}
+        result = {"total_items": total, "items": items}
+        if items:
+            _POPULAR_CACHE[cache_key] = (now, result)
+        return result
+    except Exception as e:
+        logger.warning(f"Error fetching popular manga from AniList: {e}")
+        if cache_key in _POPULAR_CACHE:
+            return _POPULAR_CACHE[cache_key][1]
+        raise
 
 
 async def search_manga_by_author(author_name: str, limit: int = 10) -> dict:

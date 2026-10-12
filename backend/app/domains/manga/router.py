@@ -32,7 +32,13 @@ async def get_popular_mangas(
             items=result["items"],
         )
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Gagal mengambil data dari AniList API: {repr(e)}")
+        import logging
+        logging.getLogger(__name__).warning("Gagal mengambil data dari AniList API: %s", e)
+        return MangaSearchResponse(
+            query="popular",
+            total_items=0,
+            items=[],
+        )
 
 
 @router.get("/search", response_model=MangaSearchResponse)
@@ -141,4 +147,10 @@ async def get_manga_recommendations(manga_id: str):
             items=items,
         )
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Gagal mengambil rekomendasi: {repr(e)}")
+        import logging
+        logging.getLogger(__name__).warning("Gagal mengambil rekomendasi manga %s: %s", manga_id, e)
+        return MangaSearchResponse(
+            query=f"recommendations:{manga_id}",
+            total_items=0,
+            items=[],
+        )

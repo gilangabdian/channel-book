@@ -38,6 +38,7 @@ def _parse_book_summary(item: dict) -> BookSummary:
         categories=info.get("categories", []),
         published_date=info.get("publishedDate"),
         rating=info.get("averageRating"),
+        description=info.get("description"),
         source="google",
         type="book",
     )
@@ -85,6 +86,26 @@ def _parse_book_detail(item: dict) -> BookDetail:
     )
 
 
+async def _fetch_google_books(url: str, params: dict, timeout: float = 8.0, max_retries: int = 1) -> dict:
+    """Fetch from Google Books with quick retry for transient 503/429/timeout errors."""
+    for attempt in range(max_retries + 1):
+        try:
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                resp = await client.get(url, params=params)
+                resp.raise_for_status()
+                return resp.json()
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code in (503, 429, 500, 502, 504) and attempt < max_retries:
+                await asyncio.sleep(0.3)
+                continue
+            raise
+        except (httpx.TimeoutException, httpx.NetworkError):
+            if attempt < max_retries:
+                await asyncio.sleep(0.3)
+                continue
+            raise
+
+
 async def search_books(query: str, max_results: int = 20, start_index: int = 0, order_by: str = "relevance") -> dict:
     """
     Cari buku di Google Books API.
@@ -100,14 +121,11 @@ async def search_books(query: str, max_results: int = 20, start_index: int = 0, 
         "startIndex": start_index,
         "key": settings.GOOGLE_BOOKS_API_KEY,
         "orderBy": order_by,
-        "fields": "totalItems,items(id,volumeInfo(title,authors,imageLinks/thumbnail,imageLinks/smallThumbnail,categories,publishedDate,averageRating))",
+        "fields": "totalItems,items(id,volumeInfo(title,authors,imageLinks/thumbnail,imageLinks/smallThumbnail,categories,publishedDate,averageRating,description))",
     }
 
     async with _google_books_semaphore:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.get(f"{GOOGLE_BOOKS_BASE}/volumes", params=params)
-            resp.raise_for_status()
-            data = resp.json()
+        data = await _fetch_google_books(f"{GOOGLE_BOOKS_BASE}/volumes", params=params, timeout=30.0)
 
     total = data.get("totalItems", 0)
     items = [_parse_book_summary(item) for item in data.get("items", [])]
@@ -142,10 +160,7 @@ async def get_book_detail(volume_id: str) -> BookDetail:
         "fields": "id,volumeInfo(title,authors,imageLinks/thumbnail,imageLinks/smallThumbnail,categories,publishedDate,description,pageCount,averageRating,ratingsCount,publisher,industryIdentifiers,language,previewLink,infoLink)",
     }
 
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.get(f"{GOOGLE_BOOKS_BASE}/volumes/{volume_id}", params=params)
-        resp.raise_for_status()
-        data = resp.json()
+    data = await _fetch_google_books(f"{GOOGLE_BOOKS_BASE}/volumes/{volume_id}", params=params, timeout=15.0)
 
     return _parse_book_detail(data)
 

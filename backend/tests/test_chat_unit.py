@@ -4,8 +4,8 @@ from unittest.mock import patch
 
 sys.path.append(str(Path(__file__).parent.parent))
 
-from app.services.chat_service import ngobrol_dengan_narra, ngobrol_dengan_syra
-from app.services.ai_client import _cache_key
+from app.domains.chat.service import ngobrol_dengan_narra, ngobrol_dengan_syra
+from app.domains.chat.ai_client import _cache_key
 
 def test_cache_key_generation():
     """Memastikan algoritma _cache_key konsisten membuat hash dari pesan + prompt."""
@@ -17,9 +17,9 @@ def test_cache_key_generation():
     assert key1 != key3 # Harus beda karena prompt beda
 
 # Menggunakan mock patch untuk "memalsukan" setting dan koneksi internet
-@patch('app.services.ai_client.call_groq')
-@patch('app.services.ai_client.call_gemini')
-@patch('app.services.ai_client.settings')
+@patch('app.domains.chat.ai_client.call_groq')
+@patch('app.domains.chat.ai_client.call_gemini')
+@patch('app.domains.chat.ai_client.settings')
 def test_ngobrol_dengan_narra_mocked(mock_settings, mock_gemini, mock_groq):
     """
     Test apakah fungsi obrolan memanggil provider dengan benar TANPA menghabiskan

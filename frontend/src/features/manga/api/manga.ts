@@ -1,9 +1,9 @@
-const API_URL = "http://localhost:8000/api";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api`;
 
 export async function getPopularManga(limit = 10, page = 1) {
   try {
     const res = await fetch(`${API_URL}/manga/popular?limit=${limit}&page=${page}`, {
-      next: { revalidate: 3600 }, // Cache untuk 1 jam
+      next: { revalidate: 300 }, // Cache untuk 5 menit
     });
     if (!res.ok) {
       throw new Error(`Failed to fetch popular manga: ${res.status}`);

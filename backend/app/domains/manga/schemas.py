@@ -14,13 +14,13 @@ class MangaSummary(BaseModel):
     categories: list[str] = []
     published_date: str | None = None
     rating: float | None = None
+    description: str | None = None
     source: str = Field(default="jikan", description="Sumber data")
     type: str = Field(default="manga", description="Tipe item untuk frontend")
 
 
 class MangaDetail(MangaSummary):
     """Detail lengkap manga — dipakai di halaman detail."""
-    description: str | None = None
     chapters: int | None = None
     volumes: int | None = None
     score: float | None = None

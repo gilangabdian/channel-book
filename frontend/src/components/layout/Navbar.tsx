@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import { DesktopNav } from "./DesktopNav";
 import { MobileNav } from "./MobileNav";
+import { AuthPromptPopover } from "@/components/auth/AuthPromptPopover";
 
 export default async function Navbar() {
   const supabase = await createClient();
@@ -56,7 +57,7 @@ export default async function Navbar() {
                   Sign up
                 </Button>
               </Link>
-              <Link href="/login">
+              <Link href="/login" id="navbar-login-btn">
                 <Button className="w-20 sm:w-24 h-10 text-sm font-semibold bg-[#A6B37D] hover:bg-[#8F9C66] text-white">
                   Log in
                 </Button>
@@ -65,6 +66,7 @@ export default async function Navbar() {
           )}
         </div>
       </div>
+      <AuthPromptPopover />
     </header>
   );
 }

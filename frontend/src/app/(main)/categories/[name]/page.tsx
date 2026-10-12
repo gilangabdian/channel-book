@@ -73,7 +73,8 @@ const fetcher = async ([categoryName, page]: [string, number]) => {
     authors: b.authors || [],
     rating: b.rating || null,
     categories: b.categories || [],
-    published_date: b.published_date || null
+    published_date: b.published_date || null,
+    description: b.description || null
   }));
 
   const formattedManga = (mangaRes?.items || []).map((m: any) => ({
@@ -85,7 +86,8 @@ const fetcher = async ([categoryName, page]: [string, number]) => {
     authors: m.authors || [],
     rating: m.rating || null,
     categories: m.categories || [],
-    published_date: m.published_date || null
+    published_date: m.published_date || null,
+    description: m.description || null
   }));
 
   // Simple mix (interleave them)

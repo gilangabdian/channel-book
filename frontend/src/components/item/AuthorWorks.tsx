@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Star, ChevronDown, ChevronUp } from "lucide-react";
+import { ItemHoverPreview } from "@/components/books/ItemHoverPreview";
 
 type WorkItem = {
   id: string;
@@ -11,6 +12,10 @@ type WorkItem = {
   cover_image: string | null;
   rating?: number | null;
   type: "book" | "manga";
+  authors?: string[];
+  published_date?: string | null;
+  description?: string | null;
+  categories?: string[];
 };
 
 type AuthorWorksProps = {
@@ -34,13 +39,20 @@ export function AuthorWorks({ authorName, items }: AuthorWorksProps) {
       
       <div className="flex flex-col gap-4">
         {displayItems.map((item) => (
-          <Link
+          <ItemHoverPreview
             key={`${item.type}-${item.id}`}
-            href={`/item/${item.type}/${item.id}`}
-            className="group flex gap-4 p-3 rounded-2xl border border-neutral-100 hover:border-[#A6B37D]/30 hover:bg-[#A6B37D]/5 transition-all"
+            anchorSelector="[data-hover-anchor]"
+            item={{
+              ...item,
+              authors: item.authors && item.authors.length > 0 ? item.authors : [authorName],
+            }}
           >
+            <Link
+              href={`/item/${item.type}/${item.id}`}
+              className="group flex gap-4 p-3 rounded-2xl border border-neutral-100 hover:border-[#A6B37D]/30 hover:bg-[#A6B37D]/5 transition-all w-full"
+            >
             {/* Cover */}
-            <div className="w-16 h-24 sm:w-20 sm:h-28 bg-neutral-100 rounded-lg overflow-hidden shrink-0 relative shadow-sm">
+            <div data-hover-anchor className="w-16 h-24 sm:w-20 sm:h-28 bg-neutral-100 rounded-lg overflow-hidden shrink-0 relative shadow-sm">
               {item.cover_image ? (
                 <Image
                   src={item.cover_image}
@@ -61,11 +73,8 @@ export function AuthorWorks({ authorName, items }: AuthorWorksProps) {
               <h4 className="text-sm sm:text-base font-bold text-neutral-900 group-hover:text-[#A6B37D] transition-colors truncate">
                 {item.title}
               </h4>
-              <span className="text-[10px] sm:text-xs font-bold text-neutral-500 capitalize tracking-wider mt-1 mb-2">
-                {item.type}
-              </span>
               
-              <div className="flex items-center gap-1.5 mt-auto">
+              <div className="flex items-center gap-1.5 mt-2">
                 <Star className="size-3.5 fill-yellow-400 text-yellow-400" />
                 <span className="text-xs font-semibold text-neutral-700">
                   {item.rating ? Number(item.rating).toFixed(1) : "N/A"}
@@ -73,8 +82,9 @@ export function AuthorWorks({ authorName, items }: AuthorWorksProps) {
               </div>
             </div>
           </Link>
-        ))}
-      </div>
+        </ItemHoverPreview>
+      ))}
+    </div>
 
       {hasMore && (
         <button

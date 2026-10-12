@@ -14,13 +14,13 @@ class BookSummary(BaseModel):
     categories: list[str] = []
     published_date: str | None = None
     rating: float | None = None
+    description: str | None = None
     source: str = Field(default="google", description="Sumber data: 'google' | 'openlibrary'")
     type: str = Field(default="book", description="Tipe item untuk frontend")
 
 
 class BookDetail(BookSummary):
     """Detail lengkap buku — dipakai di halaman detail /books/{id}."""
-    description: str | None = None
     page_count: int | None = None
     rating: float | None = None
     ratings_count: int | None = None

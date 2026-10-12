@@ -3,6 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { WantToReadButton } from "./WantToReadButton";
+import { ItemHoverPreview } from "./ItemHoverPreview";
+import { cn } from "@/lib/utils";
 
 export interface Book {
   id: string;
@@ -12,12 +14,20 @@ export interface Book {
   categories: string[];
   published_date: string | null;
   type?: string;
+  rating?: number | null;
+  description?: string | null;
 }
 
-export function BookCard({ book }: { book: Book }) {
+interface BookCardProps {
+  book: Book;
+  className?: string;
+}
+
+export function BookCard({ book, className }: BookCardProps) {
   return (
-    <div className="shrink-0 snap-start relative group block w-[160px] md:w-[200px]">
-      <Link href={`/item/${book.type || "book"}/${book.id}`} className="block">
+    <div className={cn("relative group block", className || "shrink-0 snap-start w-[160px] md:w-[200px]")}>
+      <ItemHoverPreview item={book}>
+        <Link href={`/item/${book.type || "book"}/${book.id}`} className="block">
         {/* Cover Buku */}
         <div className="w-full aspect-[2/3] bg-neutral-100 rounded-lg overflow-hidden relative shadow-sm border border-neutral-200 transition-shadow hover:shadow-md">
           {book.cover_image ? (
@@ -45,15 +55,6 @@ export function BookCard({ book }: { book: Book }) {
           >
             {book.title}
           </div>
-
-          {/* Pill Type */}
-          {book.type && (
-            <div className="absolute top-2 left-2 z-10">
-              <span className="inline-block px-2 py-0.5 bg-black/60 backdrop-blur-md text-[10px] font-bold text-white capitalize tracking-wider rounded shadow-sm">
-                {book.type}
-              </span>
-            </div>
-          )}
         </div>
       </Link>
 
@@ -73,6 +74,7 @@ export function BookCard({ book }: { book: Book }) {
           </p>
         </Link>
       </div>
+      </ItemHoverPreview>
     </div>
   );
 }

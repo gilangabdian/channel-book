@@ -62,14 +62,18 @@ export default async function ItemDetailPage({ params }: PageProps) {
     }
   }
 
-  if (type === "book") {
-    const { getBookRecommendations } = await import("@/features/books/api/books");
-    const res = await getBookRecommendations(id);
-    similarItems = (res?.items || []).filter((w: any) => w.id !== id).map((w:any) => ({...w, type: "book"}));
-  } else {
-    const { getMangaRecommendations } = await import("@/features/manga/api/manga");
-    const res = await getMangaRecommendations(id);
-    similarItems = (res?.items || []).filter((w: any) => w.id !== id).map((w:any) => ({...w, type: "manga"}));
+  try {
+    if (type === "book") {
+      const { getBookRecommendations } = await import("@/features/books/api/books");
+      const res = await getBookRecommendations(id);
+      similarItems = (res?.items || []).filter((w: any) => w.id !== id).map((w:any) => ({...w, type: "book"}));
+    } else {
+      const { getMangaRecommendations } = await import("@/features/manga/api/manga");
+      const res = await getMangaRecommendations(id);
+      similarItems = (res?.items || []).filter((w: any) => w.id !== id).map((w:any) => ({...w, type: "manga"}));
+    }
+  } catch (error) {
+    console.error("Failed to load recommendations for item detail:", error);
   }
 
   return (

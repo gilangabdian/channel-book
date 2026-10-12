@@ -3,13 +3,16 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Book, Library, ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Library, ChevronLeft, ChevronRight, Plus, Check } from "lucide-react";
 import { Collection } from "@/features/collections/api/collections";
+import { triggerAuthPrompt } from "@/components/auth/AuthPromptPopover";
 import { cn } from "@/lib/utils";
 
 interface CollectionCardProps {
   collection: Collection;
   className?: string;
+  isLoggedIn?: boolean;
 }
 
 // Generate a pseudo-random pastel color based on the collection ID
@@ -30,11 +33,13 @@ const getBgColor = (id: string) => {
   return colors[charCodeSum % colors.length];
 };
 
-export function CollectionCard({ collection, className }: CollectionCardProps) {
+export function CollectionCard({ collection, className, isLoggedIn = false }: CollectionCardProps) {
+  const router = useRouter();
   const bgColorClass = getBgColor(collection.id);
   const books = collection.books || [];
   
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isSaved, setIsSaved] = useState(false);
 
   const handlePrev = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -46,6 +51,20 @@ export function CollectionCard({ collection, className }: CollectionCardProps) {
     e.preventDefault();
     e.stopPropagation();
     setActiveIndex((prev) => (prev === books.length - 1 ? 0 : prev + 1));
+  };
+
+  const handleSaveCollection = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isLoggedIn) {
+      triggerAuthPrompt({
+        title: "Save to your library",
+        message: "Log in to save this collection and access it anytime.",
+        router,
+      });
+      return;
+    }
+    setIsSaved((prev) => !prev);
   };
 
   const hasBooks = books.length > 0;
@@ -61,6 +80,22 @@ export function CollectionCard({ collection, className }: CollectionCardProps) {
         className
       )}
     >
+      {/* Top-Right Action Button: Add to Library */}
+      <button
+        type="button"
+        onClick={handleSaveCollection}
+        title={isSaved ? "Saved to Library" : "Add to Library"}
+        aria-label={isSaved ? "Saved to Library" : "Add to Library"}
+        className={cn(
+          "absolute top-3 right-3 z-30 p-1.5 rounded-full shadow-sm backdrop-blur-sm border transition-all duration-200",
+          "opacity-100 md:opacity-0 md:group-hover:opacity-100", // Mobile & tablet langsung muncul, desktop hover
+          isSaved
+            ? "bg-[#A6B37D] text-white border-[#A6B37D] md:opacity-100"
+            : "bg-white/90 hover:bg-white text-neutral-700 hover:text-[#A6B37D] border-neutral-200/80 shadow"
+        )}
+      >
+        {isSaved ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}
+      </button>
       {/* FULL CARD CUSTOM BACKGROUND */}
       {collection.cover_url && (
         <>
@@ -131,7 +166,7 @@ export function CollectionCard({ collection, className }: CollectionCardProps) {
         )}>
           <span>Collection</span>
           <span className="mx-2">•</span>
-          <span>{collection.user_id}</span>
+          <span>{collection.user?.username || "Curator"}</span>
         </div>
       </div>
     </Link>

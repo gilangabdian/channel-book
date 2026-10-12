@@ -13,6 +13,8 @@ export interface BookSummary {
   cover_image: string | null;
   categories: string[];
   published_date: string | null;
+  rating?: number | null;
+  description?: string | null;
   source: "google" | "openlibrary";
 }
 
@@ -111,5 +113,10 @@ export async function getBooksByAuthor(
 
 /** Ambil rekomendasi buku berdasarkan buku tertentu. */
 export async function getBookRecommendations(bookId: string): Promise<BookSearchResponse> {
-  return apiFetch<BookSearchResponse>(`/api/books/${bookId}/recommendations`);
+  try {
+    return await apiFetch<BookSearchResponse>(`/api/books/${bookId}/recommendations`);
+  } catch (error) {
+    console.error("Error in getBookRecommendations:", error);
+    return { query: `recommendations:${bookId}`, total_items: 0, items: [] };
+  }
 }
