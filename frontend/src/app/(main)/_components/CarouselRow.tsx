@@ -36,7 +36,8 @@ export function CarouselRow({ title, href, children, className }: CarouselRowPro
 
   const scroll = (direction: "left" | "right") => {
     if (containerRef.current) {
-      const scrollAmount = containerRef.current.clientWidth * 0.75; // Scroll 75% of container width
+      const gap = window.innerWidth >= 768 ? 24 : 16;
+      const scrollAmount = containerRef.current.clientWidth + gap;
       containerRef.current.scrollBy({
         left: direction === "left" ? -scrollAmount : scrollAmount,
         behavior: "smooth",

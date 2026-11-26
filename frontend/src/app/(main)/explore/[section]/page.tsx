@@ -46,11 +46,11 @@ const fetcher = async ([section, page]: [string, number]) => {
 export default function ExplorePage({ params }: PageProps) {
   const resolvedParams = use(params);
   const section = resolvedParams.section;
-  
+
   // Format section string "new-releases" -> "New Releases"
   const displayTitle = section
     .split("-")
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 
   const [page, setPage] = useState(1);
@@ -65,18 +65,17 @@ export default function ExplorePage({ params }: PageProps) {
   );
 
   const displayResults = results || [];
-
   const hasNextPage = displayResults.length === 20;
 
   return (
     <div className="min-h-full bg-white pb-20 pt-8">
       <div className="container mx-auto max-w-7xl px-4 md:px-8">
-        {/* Simple Left Aligned Header */}
-        <h1 className="text-2xl md:text-3xl font-extrabold text-neutral-900 tracking-tight mb-8">
-          {displayTitle}
-        </h1>
-
         <BookGridWithPagination
+          header={
+            <h1 className="text-2xl md:text-3xl font-extrabold text-neutral-900 tracking-tight">
+              {displayTitle}
+            </h1>
+          }
           items={displayResults}
           isLoading={isLoading}
           isValidating={isValidating}

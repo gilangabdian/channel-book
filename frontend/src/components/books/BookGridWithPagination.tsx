@@ -15,6 +15,7 @@ interface BookGridWithPaginationProps {
   setPage: (page: number | ((p: number) => number)) => void;
   hasNextPage: boolean;
   emptyMessage?: string;
+  header?: React.ReactNode;
 }
 
 export function BookGridWithPagination({
@@ -25,12 +26,14 @@ export function BookGridWithPagination({
   setPage,
   hasNextPage,
   emptyMessage = "No items found.",
+  header,
 }: BookGridWithPaginationProps) {
   // Loading State for initial fetch (page 1 only)
   // This prevents the grid from unmounting during pagination!
   if (isLoading && page === 1 && items.length === 0) {
     return (
       <div className={CENTERED_BOOK_GRID_CLASS}>
+        {header && <div className="col-span-full mb-2">{header}</div>}
         {Array.from({ length: 12 }).map((_, i) => (
           <div
             key={i}
@@ -44,12 +47,15 @@ export function BookGridWithPagination({
   // Empty State (no results)
   if (!isLoading && items.length === 0) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-neutral-100 p-8 md:p-12 text-center flex flex-col items-center justify-center w-full max-w-2xl mt-8 mx-auto">
-        <BookOpen className="size-12 text-neutral-300 mb-4" />
-        <h3 className="text-xl font-bold text-neutral-900 mb-2">No items found</h3>
-        <p className="text-neutral-500 max-w-md text-sm md:text-base">
-          {emptyMessage}
-        </p>
+      <div className="w-full flex flex-col items-center">
+        {header && <div className="w-full mb-6">{header}</div>}
+        <div className="bg-white rounded-xl shadow-sm border border-neutral-100 p-8 md:p-12 text-center flex flex-col items-center justify-center w-full max-w-2xl mt-8 mx-auto">
+          <BookOpen className="size-12 text-neutral-300 mb-4" />
+          <h3 className="text-xl font-bold text-neutral-900 mb-2">No items found</h3>
+          <p className="text-neutral-500 max-w-md text-sm md:text-base">
+            {emptyMessage}
+          </p>
+        </div>
       </div>
     );
   }
@@ -63,6 +69,7 @@ export function BookGridWithPagination({
           isValidating ? "opacity-60 pointer-events-none" : "opacity-100"
         )}
       >
+        {header && <div className="col-span-full mb-2">{header}</div>}
         {items.map((item, idx) => (
           <BookCard key={`${item.type || "book"}-${item.id}-${idx}`} book={item} />
         ))}

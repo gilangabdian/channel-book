@@ -9,6 +9,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getPopularManga } from "@/features/manga/api/manga";
 
 
+const HOME_CAROUSEL_CARD_CLASS = "shrink-0 snap-start w-[160px] sm:w-[calc((100%_-_2rem)/3)] md:w-[calc((100%_-_4.5rem)/4)] 2xl:w-[calc((100%_-_6rem)/5)]";
+
 export default async function Home() {
   // Fetch data dari backend (error handling basic agar tidak crash jika backend mati)
   let trendingBooks: Book[] = [];
@@ -165,12 +167,12 @@ export default async function Home() {
       <div className="space-y-12">
         <CarouselRow title="New Releases" href="/explore/new-releases">
           {newReleases.length > 0
-            ? newReleases.map((book) => <BookCard key={book.id} book={book} />)
+            ? newReleases.map((book) => <BookCard key={book.id} book={book} className={HOME_CAROUSEL_CARD_CLASS} />)
             : // Skeletons
               Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="shrink-0 w-[160px] md:w-[200px] h-[240px] md:h-[300px] bg-neutral-200 animate-pulse rounded-lg snap-start"
+                  className={`${HOME_CAROUSEL_CARD_CLASS} aspect-[2/3] bg-neutral-200 animate-pulse rounded-lg`}
                 />
               ))}
         </CarouselRow>
@@ -178,11 +180,11 @@ export default async function Home() {
         {/* 3. COMMUNITY PICKS (Horizontal Scroll with < > buttons) */}
         <CarouselRow title="Community Picks" href="/explore/community-picks">
           {communityPicks.length > 0
-            ? communityPicks.map((book) => <BookCard key={book.id} book={book} />)
+            ? communityPicks.map((book) => <BookCard key={book.id} book={book} className={HOME_CAROUSEL_CARD_CLASS} />)
             : Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="shrink-0 w-[160px] md:w-[200px] h-[240px] md:h-[300px] bg-neutral-200 animate-pulse rounded-lg snap-start"
+                  className={`${HOME_CAROUSEL_CARD_CLASS} aspect-[2/3] bg-neutral-200 animate-pulse rounded-lg`}
                 />
               ))}
         </CarouselRow>
@@ -194,11 +196,11 @@ export default async function Home() {
             href={recentActivity.length > 10 ? "/explore/recent-activity" : undefined}
           >
             {recentActivity.length > 0
-              ? recentActivity.map((book) => <BookCard key={book.id} book={book} />)
+              ? recentActivity.map((book) => <BookCard key={book.id} book={book} className={HOME_CAROUSEL_CARD_CLASS} />)
               : Array.from({ length: 6 }).map((_, i) => (
                   <div
                     key={i}
-                    className="shrink-0 w-[160px] md:w-[200px] h-[240px] md:h-[300px] bg-neutral-200 animate-pulse rounded-lg snap-start"
+                    className={`${HOME_CAROUSEL_CARD_CLASS} aspect-[2/3] bg-neutral-200 animate-pulse rounded-lg`}
                   />
                 ))}
           </CarouselRow>
@@ -207,11 +209,11 @@ export default async function Home() {
         {/* POPULAR MANGA */}
         <CarouselRow title="Popular Manga" href="/explore/popular-manga">
           {popularMangas.length > 0
-            ? popularMangas.map((manga) => <BookCard key={manga.id} book={manga} />)
+            ? popularMangas.map((manga) => <BookCard key={manga.id} book={manga} className={HOME_CAROUSEL_CARD_CLASS} />)
             : Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="shrink-0 w-[160px] md:w-[200px] h-[240px] md:h-[300px] bg-neutral-200 animate-pulse rounded-lg snap-start"
+                  className={`${HOME_CAROUSEL_CARD_CLASS} aspect-[2/3] bg-neutral-200 animate-pulse rounded-lg`}
                 />
               ))}
         </CarouselRow>
