@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/session";
 import { UserNav } from "./UserNav";
 import { SearchBar } from "./SearchBar";
 import { Button } from "@/components/ui/Button";
@@ -9,16 +9,14 @@ import { MobileNav } from "./MobileNav";
 import { AuthPromptPopover } from "@/components/auth/AuthPromptPopover";
 
 export default async function Navbar() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  let profile = null;
-  if (user) {
-    const { data } = await supabase.from("profiles").select("username, avatar_url, email").eq("id", user.id).single();
-    profile = data;
-  }
+  const user = await getCurrentUser();
+  const profile = user
+    ? {
+        username: user.username,
+        avatar_url: user.avatar_url || undefined,
+        email: user.email,
+      }
+    : null;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-neutral-200 bg-white/95 backdrop-blur-md">

@@ -4,6 +4,9 @@ import { ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
 import { BookCard } from "@/components/books/BookCard";
 import { cn } from "@/lib/utils";
 
+const CENTERED_BOOK_GRID_CLASS =
+  "grid grid-cols-[repeat(auto-fit,160px)] md:grid-cols-[repeat(auto-fit,200px)] justify-center gap-4 md:gap-6 w-full";
+
 interface BookGridWithPaginationProps {
   items: any[];
   isLoading: boolean;
@@ -21,14 +24,13 @@ export function BookGridWithPagination({
   page,
   setPage,
   hasNextPage,
-  emptyMessage = "No items found."
+  emptyMessage = "No items found.",
 }: BookGridWithPaginationProps) {
-
   // Loading State for initial fetch (page 1 only)
   // This prevents the grid from unmounting during pagination!
   if (isLoading && page === 1 && items.length === 0) {
     return (
-      <div className="flex flex-wrap justify-center md:justify-start gap-4 md:gap-6 w-full">
+      <div className={CENTERED_BOOK_GRID_CLASS}>
         {Array.from({ length: 12 }).map((_, i) => (
           <div
             key={i}
@@ -53,11 +55,14 @@ export function BookGridWithPagination({
   }
 
   return (
-    <div className="w-full flex flex-col items-center md:items-start">
-      <div className={cn(
-        "flex flex-wrap justify-center md:justify-start gap-4 md:gap-6 transition-opacity duration-300 w-full",
-        isValidating ? "opacity-60 pointer-events-none" : "opacity-100"
-      )}>
+    <div className="w-full flex flex-col items-center">
+      <div
+        className={cn(
+          CENTERED_BOOK_GRID_CLASS,
+          "transition-opacity duration-300",
+          isValidating ? "opacity-60 pointer-events-none" : "opacity-100"
+        )}
+      >
         {items.map((item, idx) => (
           <BookCard key={`${item.type || "book"}-${item.id}-${idx}`} book={item} />
         ))}
@@ -68,15 +73,18 @@ export function BookGridWithPagination({
         <button
           onClick={() => setPage((p) => Math.max(1, p - 1))}
           disabled={page === 1 || isValidating}
-          className="flex items-center gap-1 px-3 py-1.5 rounded border border-neutral-200 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50 disabled:pointer-events-none transition-colors shadow-sm bg-white"
+          className="flex items-center gap-1 px-3 py-1.5 rounded border border-neutral-200 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50 disabled:pointer-events-none transition-colors shadow-sm bg-white cursor-pointer"
         >
           <ChevronLeft className="size-4" /> Previous
         </button>
-        
+
         <div className="flex items-center gap-1.5 text-sm font-bold text-neutral-600">
           {page > 2 && <span className="px-2 text-neutral-400 hidden sm:inline">...</span>}
           {page > 1 && (
-            <button onClick={() => setPage(page - 1)} className="w-8 h-8 flex items-center justify-center rounded border border-transparent hover:border-neutral-200 hover:bg-neutral-50 transition-colors">
+            <button
+              onClick={() => setPage(page - 1)}
+              className="w-8 h-8 flex items-center justify-center rounded border border-transparent hover:border-neutral-200 hover:bg-neutral-50 transition-colors cursor-pointer"
+            >
               {page - 1}
             </button>
           )}
@@ -85,18 +93,21 @@ export function BookGridWithPagination({
           </span>
           {hasNextPage && (
             <>
-              <button onClick={() => setPage(page + 1)} className="w-8 h-8 flex items-center justify-center rounded border border-transparent hover:border-neutral-200 hover:bg-neutral-50 transition-colors">
+              <button
+                onClick={() => setPage(page + 1)}
+                className="w-8 h-8 flex items-center justify-center rounded border border-transparent hover:border-neutral-200 hover:bg-neutral-50 transition-colors cursor-pointer"
+              >
                 {page + 1}
               </button>
               <span className="px-2 text-neutral-400 hidden sm:inline">...</span>
             </>
           )}
         </div>
-        
+
         <button
           onClick={() => setPage((p) => p + 1)}
           disabled={isValidating || !hasNextPage}
-          className="flex items-center gap-1 px-3 py-1.5 rounded border border-neutral-200 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50 disabled:pointer-events-none transition-colors shadow-sm bg-white"
+          className="flex items-center gap-1 px-3 py-1.5 rounded border border-neutral-200 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50 disabled:pointer-events-none transition-colors shadow-sm bg-white cursor-pointer"
         >
           Next <ChevronRight className="size-4" />
         </button>

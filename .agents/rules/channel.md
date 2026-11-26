@@ -36,7 +36,7 @@ main color web ini yaitu ini #A6B37D dan secondary colornya ini #FEFAE0
 ---
 
 sementara fitur2nya itu dulu, aku rencana mau pake frontend nextjs dan backend python (faskapi)
-dan database supabase.
+dan database PostgreSQL + MinIO (object storage) via Docker Compose.
 
 kemudian ini adalah tahapan-tahapan yang akan aku lakukan:
 
@@ -58,29 +58,28 @@ teks tersebut (RAG dasar).
 Kenapa ini pertama? Kalau ternyata fitur AI-nya macet, terlalu mahal, atau hasilnya jelek,
 Anda bisa segera mengubah strategi tanpa pusing memikirkan UI yang terlanjur dibuat.
 
-Langkah 2: Setup Database & Auth (Supabase) - Jembatannya
+Langkah 2: Setup Database, Storage & Auth (PostgreSQL + MinIO + FastAPI JWT) - Jembatannya
 Setelah Anda yakin AI-nya berfungsi dengan baik di script terminal, mulailah mengatur pondasi
 datanya.
 
 Target:
 
-Buat project di Supabase.
+Jalankan PostgreSQL & MinIO via Docker Compose dari root project.
 
-Nyalakan fitur Authentication (Login dengan Email/Google).
+Nyalakan fitur Authentication di FastAPI (JWT + HttpOnly Cookie, Login dengan Email/Password & Google OAuth).
 
-Buat tabel dasar (tabel users, chats, messages, wishlist, custom_lists).
+Buat tabel dasar via SQLAlchemy + Alembic (tabel users, ai_conversations, ai_messages, want_to_read, collections, collection_items, saved_collections).
 
-Siapkan Supabase Storage untuk menampung upload gambar dari user.
+Siapkan MinIO bucket (channel-media) untuk menampung upload gambar dari user.
 
 Langkah 3: Bangun UI Dasar (Frontend Next.js) - Bentuk Wujudnya
-Sekarang waktunya ngoding visualnya. Karena database dan auth sudah ada di Supabase (yang sangat
-mudah disambungkan ke Next.js), Anda bisa mulai membangun kerangka aplikasinya.
+Sekarang waktunya ngoding visualnya. Karena database, storage, dan auth sudah tersedia lewat FastAPI, Anda bisa mulai membangun kerangka aplikasinya.
 
 Target:
 
 Setup Next.js dengan Tailwind CSS (masukkan tema #A6B37D Anda).
 
-Buat halaman Login/Register (langsung sambungkan ke Supabase).
+Buat halaman Login/Register (langsung sambungkan ke endpoint Auth FastAPI).
 
 Buat layout utama: Halaman Home (daftar buku/list), Halaman Chat, dan pop-up/layar
 "Pilih Maskot".
@@ -99,7 +98,7 @@ Di Next.js, saat user mengirim pesan chat, tembak endpoint FastAPI tersebut.
 
 FastAPI memproses AI, lalu mengembalikan jawaban ke Next.js.
 
-Simpan hasil percakapan tersebut ke tabel messages di Supabase.
+Simpan hasil percakapan tersebut ke tabel ai_messages di PostgreSQL.
 
 Sambungkan pencarian buku di UI dengan Google Books API.
 
@@ -110,5 +109,8 @@ Sambungkan pencarian buku di UI dengan Google Books API.
 3. jika kamu melakukan update / ubah code maka jangan hapus seluruhnya dan kamu timpa dengan yang baru, tetapi cukup update/ubah yang diperlukan aja
 4. jika ada warna color ini: text-gray-[...] selalu ubah menjadi ke text-neutral-[...]. aku lebih prefer ke neutral dibanding gray.
 5. ingan projek ini baik backend/ atau frontend/ menggunakan arsitektur folder DDD (Domain Driven Design) atau FSD (Feature Sliced Design)
+6. jangan ada penulisan code DRY (Don't Repeat Yourself)
+7. setelah mengimplmntasikan sesuatu tolong tuliskan di file Walkthrough, terus setelah itu kamu juga memberi konfirmasi jika file Walkthroughnya udah terlalu panjang atau penuh maka setelah implmntasi fitur/sesuatu itu tolong beri peringatan ke aku bahwa walkthroughnya mulai penuh dan sebaiknya kita hapus dan kedepannya mulai dari 0 gitu
+8. berikan saran and waktu best for beri tag and release for my project!
 
 ---

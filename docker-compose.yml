@@ -1,0 +1,102 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: channel_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: channel
+      POSTGRES_PASSWORD: channel_dev_password
+      POSTGRES_DB: channel_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: channel_minio
+    user: "0:0"
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: channel_minio
+      MINIO_ROOT_PASSWORD: channel_minio_secret_123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: channel_backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://channel:channel_dev_password@postgres:5432/channel_db
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: channel_minio
+      MINIO_SECRET_KEY: channel_minio_secret_123
+      MINIO_SECURE: "false"
+      MINIO_BUCKET: channel-media
+      MINIO_PUBLIC_URL: http://localhost:9000
+      FRONTEND_URL: http://localhost:3000
+      BACKEND_PUBLIC_URL: http://localhost:8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - /app/.venv
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    command: >
+      sh -c "uv run alembic upgrade head &&
+             uv run python -m app.core.seed &&
+             uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app"
+    healthcheck:
+      test: ["CMD", "uv", "run", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+      start_interval: 2s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: channel_frontend
+    restart: unless-stopped
+    env_file:
+      - ./frontend/.env.local
+    environment:
+      CI: "true"
+      WATCHPACK_POLLING: "true"
+      INTERNAL_API_URL: http://backend:8000
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      backend:
+        condition: service_healthy
+    command: npx next dev --webpack -H 0.0.0.0
+
+volumes:
+  postgres_data:
+  minio_data:

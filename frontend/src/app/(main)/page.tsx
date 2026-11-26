@@ -4,7 +4,7 @@ import { CarouselRow } from "./_components/CarouselRow";
 import { BookCard, Book } from "@/components/books/BookCard";
 import { getPublicCollections, Collection } from "@/features/collections/api/collections";
 import { CollectionCard } from "@/components/collections/CollectionCard";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/session";
 
 import { getPopularManga } from "@/features/manga/api/manga";
 
@@ -22,9 +22,7 @@ export default async function Home() {
   let user = null;
 
   try {
-    const supabase = await createClient();
-    const { data } = await supabase.auth.getUser();
-    user = data.user;
+    user = await getCurrentUser();
     isLoggedIn = !!user;
   } catch (err) {
     console.error("Auth check failed on home:", err);

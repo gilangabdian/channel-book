@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
+const CAROUSEL_NAV_BUTTON_CLASS =
+  "hidden md:flex absolute top-1/2 -translate-y-1/2 z-10 size-12 items-center justify-center bg-white border border-neutral-200 text-neutral-600 rounded-full shadow-lg hover:bg-neutral-50 hover:text-neutral-900 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#A6B37D]";
+
 interface CarouselRowProps {
   title: string;
   href?: string;
@@ -56,8 +59,9 @@ export function CarouselRow({ title, href, children, className }: CarouselRowPro
         {/* Left Button (Desktop Only) */}
         {canScrollLeft && (
           <button
+            type="button"
             onClick={() => scroll("left")}
-            className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 size-12 items-center justify-center bg-white border border-neutral-200 text-neutral-600 rounded-full shadow-lg hover:bg-neutral-50 hover:text-neutral-900 hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-[#A6B37D]"
+            className={cn(CAROUSEL_NAV_BUTTON_CLASS, "left-0 -translate-x-1/2")}
             aria-label="Scroll left"
           >
             <ChevronLeft className="size-6" />
@@ -65,11 +69,11 @@ export function CarouselRow({ title, href, children, className }: CarouselRowPro
         )}
 
         {/* Scroll Container */}
-        <div 
+        <div
           ref={containerRef}
           onScroll={checkScroll}
           className="flex overflow-x-auto gap-4 md:gap-6 pb-6 pt-2 snap-x snap-mandatory scrollbar-hide px-4 md:px-0"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {children}
         </div>
@@ -77,8 +81,9 @@ export function CarouselRow({ title, href, children, className }: CarouselRowPro
         {/* Right Button (Desktop Only) */}
         {canScrollRight && (
           <button
+            type="button"
             onClick={() => scroll("right")}
-            className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-10 size-12 items-center justify-center bg-white border border-neutral-200 text-neutral-600 rounded-full shadow-lg hover:bg-neutral-50 hover:text-neutral-900 hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-[#A6B37D]"
+            className={cn(CAROUSEL_NAV_BUTTON_CLASS, "right-0 translate-x-1/2")}
             aria-label="Scroll right"
           >
             <ChevronRight className="size-6" />

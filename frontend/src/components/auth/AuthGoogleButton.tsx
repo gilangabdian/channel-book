@@ -1,21 +1,14 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
+import { getApiBaseUrl } from "@/shared/api/client";
 
 interface AuthGoogleButtonProps {
   text: string;
 }
 
 export default function AuthGoogleButton({ text }: AuthGoogleButtonProps) {
-  const supabase = createClient();
-
-  const handleLogin = async () => {
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+  const handleLogin = () => {
+    window.location.href = `${getApiBaseUrl()}/api/auth/google/login`;
   };
 
   return (
@@ -23,8 +16,8 @@ export default function AuthGoogleButton({ text }: AuthGoogleButtonProps) {
       onClick={handleLogin}
       type="button"
       className="w-full cursor-pointer flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl
-        border border-gray-300 bg-transparent hover:bg-gray-50/60
-        transition-colors font-semibold text-gray-700 text-sm">
+        border border-neutral-300 bg-transparent hover:bg-neutral-50/60
+        transition-colors font-semibold text-neutral-700 text-sm">
       {/* Official Google SVG icon */}
       <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <path

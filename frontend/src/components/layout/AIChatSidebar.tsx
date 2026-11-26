@@ -7,6 +7,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const AI_FAB_CLASS = "flex items-center justify-center size-14 rounded-full text-white shadow-lg shadow-[#A6B37D]/30 bg-[#A6B37D] hover:bg-[#8f9b6b] transition-colors cursor-pointer";
+
 export function AIChatSidebar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -90,7 +92,7 @@ export function AIChatSidebar() {
               setIsOpen(true);
               setShowTooltip(false);
             }}
-            className="flex items-center justify-center size-14 rounded-full text-white shadow-lg shadow-[#A6B37D]/30 transition-transform hover:scale-105 active:scale-95 bg-[#A6B37D]"
+            className={AI_FAB_CLASS}
             title="Open AI Reading Guide"
           >
             <Sparkles className="size-6" />
@@ -100,7 +102,7 @@ export function AIChatSidebar() {
 
       {/* --- MOBILE/TABLET ONLY: Floating Action Button routing to /chat --- */}
       {!isChatPage && (
-        <Link href="/chat" className="lg:hidden fixed bottom-6 right-6 z-50 flex items-center justify-center size-14 rounded-full text-white shadow-lg shadow-[#A6B37D]/30 transition-transform hover:scale-105 active:scale-95 bg-[#A6B37D]" title="Open AI Chat">
+        <Link href="/chat" className={cn("lg:hidden fixed bottom-6 right-6 z-50", AI_FAB_CLASS)} title="Open AI Chat">
           <Sparkles className="size-6" />
         </Link>
       )}

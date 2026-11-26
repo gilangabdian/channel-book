@@ -6,6 +6,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 
 interface LeftSidebarProps {
   isLoggedIn: boolean;
@@ -148,14 +149,7 @@ export function LeftSidebar({ isLoggedIn }: LeftSidebarProps) {
                   <h4 className="text-sm font-bold text-neutral-800">Create your first collection</h4>
                   <p className="text-xs font-medium text-neutral-600">It's easy, we'll help you</p>
                 </div>
-                <button 
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowAuthPopup(true);
-                  }}
-                  className="auth-popup-trigger bg-white text-neutral-900 text-xs font-bold py-2 px-4 rounded-full hover:scale-105 transition-transform shadow-sm border border-neutral-200">
-                  Create collection
-                </button>
+                <Button variant="outline" onClick={(e) => { e.stopPropagation(); setShowAuthPopup(true); }} className="auth-popup-trigger bg-white hover:bg-neutral-50 text-neutral-900 text-xs font-bold py-2 px-4 h-auto rounded-full shadow-sm border-neutral-200">Create collection</Button>
               </div>
             ) : null
           ) : /* TODO: Active Books List */
@@ -165,9 +159,7 @@ export function LeftSidebar({ isLoggedIn }: LeftSidebarProps) {
                 <h4 className="text-sm font-bold text-neutral-800">Create your first collection</h4>
                 <p className="text-xs font-medium text-neutral-600">It's easy, we'll help you</p>
               </div>
-              <button className="bg-white text-neutral-900 text-xs font-bold py-2 px-4 rounded-full hover:scale-105 transition-transform shadow-sm border border-neutral-200">
-                Create collection
-              </button>
+              <Button variant="outline" className="bg-white hover:bg-neutral-50 text-neutral-900 text-xs font-bold py-2 px-4 h-auto rounded-full shadow-sm border-neutral-200">Create collection</Button>
             </div>
           ) : null}
         </div>
@@ -196,17 +188,7 @@ export function LeftSidebar({ isLoggedIn }: LeftSidebarProps) {
                 }}>
                 Not now
               </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setShowAuthPopup(false);
-                  router.push("/login");
-                }}
-                className="bg-[#A6B37D] text-white text-sm font-bold py-2 px-6 rounded-full hover:scale-105 transition-transform">
-                Log in
-              </button>
+              <Button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowAuthPopup(false); router.push("/login"); }} className="bg-[#A6B37D] hover:bg-[#8f9b6b] text-white text-sm font-bold py-2 px-6 h-auto rounded-full">Log in</Button>
             </div>
           </div>
         </div>,

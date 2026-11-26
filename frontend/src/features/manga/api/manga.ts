@@ -1,8 +1,10 @@
-const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api`;
+import { getApiBaseUrl } from "@/shared/api/client";
+
+const getMangaApiUrl = () => `${getApiBaseUrl()}/api`;
 
 export async function getPopularManga(limit = 10, page = 1) {
   try {
-    const res = await fetch(`${API_URL}/manga/popular?limit=${limit}&page=${page}`, {
+    const res = await fetch(`${getMangaApiUrl()}/manga/popular?limit=${limit}&page=${page}`, {
       next: { revalidate: 300 }, // Cache untuk 5 menit
     });
     if (!res.ok) {
@@ -17,7 +19,7 @@ export async function getPopularManga(limit = 10, page = 1) {
 
 export async function searchManga(query: string, limit = 10) {
   try {
-    const res = await fetch(`${API_URL}/manga/search?q=${encodeURIComponent(query)}&limit=${limit}`);
+    const res = await fetch(`${getMangaApiUrl()}/manga/search?q=${encodeURIComponent(query)}&limit=${limit}`);
     if (!res.ok) {
       throw new Error(`Failed to search manga: ${res.status}`);
     }
@@ -30,7 +32,7 @@ export async function searchManga(query: string, limit = 10) {
 
 export async function getMangaDetail(id: string) {
   try {
-    const res = await fetch(`${API_URL}/manga/${id}`);
+    const res = await fetch(`${getMangaApiUrl()}/manga/${id}`);
     if (!res.ok) {
       throw new Error(`Failed to get manga detail: ${res.status}`);
     }
@@ -43,7 +45,7 @@ export async function getMangaDetail(id: string) {
 
 export async function getMangaByCategory(categoryId: string, limit = 20, page = 1) {
   try {
-    const res = await fetch(`${API_URL}/manga/categories/${categoryId}/mangas?limit=${limit}&page=${page}`);
+    const res = await fetch(`${getMangaApiUrl()}/manga/categories/${categoryId}/mangas?limit=${limit}&page=${page}`);
     if (!res.ok) {
       throw new Error(`Failed to get manga by category: ${res.status}`);
     }
@@ -56,7 +58,7 @@ export async function getMangaByCategory(categoryId: string, limit = 20, page = 
 
 export async function getMangaByAuthor(authorName: string, limit = 10) {
   try {
-    const res = await fetch(`${API_URL}/manga/author/${encodeURIComponent(authorName)}/mangas?limit=${limit}`);
+    const res = await fetch(`${getMangaApiUrl()}/manga/author/${encodeURIComponent(authorName)}/mangas?limit=${limit}`);
     if (!res.ok) {
       throw new Error(`Failed to search manga by author: ${res.status}`);
     }
@@ -69,7 +71,7 @@ export async function getMangaByAuthor(authorName: string, limit = 10) {
 
 export async function getMangaRecommendations(id: string) {
   try {
-    const res = await fetch(`${API_URL}/manga/${id}/recommendations`);
+    const res = await fetch(`${getMangaApiUrl()}/manga/${id}/recommendations`);
     if (!res.ok) {
       throw new Error(`Failed to get manga recommendations: ${res.status}`);
     }

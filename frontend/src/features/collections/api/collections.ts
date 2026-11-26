@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getApiBaseUrl } from "@/shared/api/client";
 
 export interface CollectionBook {
   book_id: string;
@@ -50,98 +50,20 @@ export interface CollectionDetail {
   items: CollectionItem[];
 }
 
-interface DbProfile {
-  id: string;
-  username: string | null;
-  avatar_url: string | null;
-}
-
-interface DbCollectionItem {
-  id?: string;
-  item_id: string;
-  item_type?: "book" | "manga";
-  title: string;
-  cover_url: string | null;
-}
-
-interface DbCollection {
-  id: string;
-  title: string;
-  description: string | null;
-  cover_url: string | null;
-  user_id: string;
-  is_public: boolean;
-  created_at?: string;
-  profiles?: DbProfile | DbProfile[] | null;
-  collection_items?: DbCollectionItem[] | null;
-}
-
 /**
- * Fetch public collections to display on the Home page.
+ * Fetch public collections from FastAPI (PostgreSQL) to display on the Home page.
  */
 export async function getPublicCollections(limit: number = 10): Promise<Collection[]> {
   try {
-    const supabase = await createClient();
+    const res = await fetch(`${getApiBaseUrl()}/api/collections/public?limit=${limit}`, {
+      cache: "no-store",
+    });
 
-    const { data, error } = await supabase
-      .from("collections")
-      .select(`
-        id,
-        title,
-        description,
-        cover_url,
-        user_id,
-        is_public,
-        profiles:user_id (
-          id,
-          username,
-          avatar_url
-        ),
-        collection_items (
-          item_id,
-          item_type,
-          title,
-          cover_url
-        )
-      `)
-      .eq("is_public", true)
-      .order("created_at", { ascending: false })
-      .limit(limit);
-
-    if (error || !data) {
+    if (!res.ok) {
       return [];
     }
 
-    const collections = data as unknown as DbCollection[];
-    return collections.map((col: DbCollection) => {
-      const profile = Array.isArray(col.profiles) ? col.profiles[0] : col.profiles;
-      return {
-        id: col.id,
-        title: col.title,
-        description: col.description,
-        cover_url: col.cover_url,
-        user_id: col.user_id,
-        is_public: col.is_public,
-        user: profile ? {
-          id: profile.id,
-          username: profile.username || "curator",
-          avatar_url: profile.avatar_url || null,
-        } : {
-          id: col.user_id,
-          username: "curator",
-          avatar_url: null,
-        },
-        saves_count: 12,
-        books: Array.isArray(col.collection_items)
-          ? col.collection_items.map((item: DbCollectionItem) => ({
-              book_id: item.item_id,
-              title: item.title,
-              cover_url: item.cover_url,
-              item_type: item.item_type || "book",
-            }))
-          : [],
-      };
-    });
+    return (await res.json()) as Collection[];
   } catch (error) {
     console.error("Error fetching collections:", error);
     return [];
@@ -149,77 +71,30 @@ export async function getPublicCollections(limit: number = 10): Promise<Collecti
 }
 
 /**
- * Fetch collection detail by ID.
- * Returns Supabase data or a rich mock fallback for demonstration.
+ * Fetch collection detail by ID from FastAPI (PostgreSQL).
+ * Falls back to mock detail only for dummy-* demonstration IDs.
  */
 export async function getCollectionById(id: string): Promise<CollectionDetail | null> {
-  try {
-    const supabase = await createClient();
+  if (!id.startsWith("dummy-")) {
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/api/collections/${encodeURIComponent(id)}`, {
+        cache: "no-store",
+      });
 
-    const { data, error } = await supabase
-      .from("collections")
-      .select(`
-        id,
-        title,
-        description,
-        cover_url,
-        user_id,
-        is_public,
-        created_at,
-        profiles:user_id (
-          id,
-          username,
-          avatar_url
-        ),
-        collection_items (
-          id,
-          item_id,
-          item_type,
-          title,
-          cover_url
-        )
-      `)
-      .eq("id", id)
-      .maybeSingle();
+      if (res.ok) {
+        return (await res.json()) as CollectionDetail;
+      }
 
-    if (data && !error) {
-      const col = data as unknown as DbCollection;
-      const profile = Array.isArray(col.profiles) ? col.profiles[0] : col.profiles;
-      return {
-        id: col.id,
-        title: col.title,
-        description: col.description || "A specially curated collection of reading materials.",
-        cover_url: col.cover_url,
-        user_id: col.user_id,
-        is_public: col.is_public,
-        created_at: col.created_at,
-        saves_count: 14,
-        user: {
-          id: profile?.id || col.user_id,
-          username: profile?.username || "abdian_reader",
-          avatar_url: profile?.avatar_url || null,
-        },
-        items: (col.collection_items || []).map((ci: DbCollectionItem) => ({
-          id: ci.item_id,
-          title: ci.title,
-          cover_image: ci.cover_url,
-          type: ci.item_type || "book",
-          authors: ["Curated Author"],
-          rating: 4.8,
-          published_date: "2024",
-          description: "Part of this curated reading collection.",
-          categories: ["Reading"],
-        })),
-      };
+      if (res.status === 404) {
+        return null;
+      }
+    } catch (err) {
+      console.error("Error fetching collection detail from FastAPI:", err);
     }
-  } catch (err) {
-    console.error("Error fetching collection detail from Supabase:", err);
   }
 
-  // Fallback mock detail for demo collections
   return getMockCollectionDetail(id);
 }
-
 function getMockCollectionDetail(id: string): CollectionDetail {
   const mockCollectionsData: Record<string, Partial<CollectionDetail>> = {
     "dummy-0": {
